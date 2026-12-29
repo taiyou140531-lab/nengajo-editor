@@ -32,10 +32,10 @@
 @page{size:100mm 148mm;margin:0}
 @media print{html,body{padding:0!important;margin:0!important;background:white!important}body>header,body>main,body>input{display:none!important}.post-modal{position:static!important;display:block!important;padding:0!important;background:white!important}.post-dialog{display:block!important;width:auto!important;overflow:visible!important;border:0!important}.post-head,.post-settings,.post-controls{display:none!important}.post-body{display:block!important;padding:0!important;overflow:visible!important}.post-stage{display:block!important;margin:0!important;padding:0!important}.postcard{page-break-after:always;break-after:page;page-break-inside:avoid;box-shadow:none!important;margin:0!important;border:0!important;width:100mm!important;height:148mm!important}.postcard:last-child{page-break-after:auto;break-after:auto}.postcard .print-id{display:none!important}}
 </style></head><body>
-<header class="top"><div><h1>住所録エディター</h1><small>EPSON CSVを編集してBrother年賀状用CSVに変換</small></div><div class="actions"><button id="openBtn">📂 CSVを読み込む</button><button id="exportBtn" class="primary">💾 名前を付けてCSV保存</button><button id="postBtn">📮 年賀状の宛名作成・印刷</button></div></header>
+<header class="top"><div><h1>住所録エディター</h1><small>EPSON CSVを編集してBrother年賀状用CSVに変換</small></div><div class="actions"><button id="openBtn">📂 CSVを読み込む</button><button id="exportBtn" class="primary">💾 全件をCSV保存</button><button id="exportMarkedBtn">✓ チェックした宛先をCSV保存</button><button id="postBtn">📮 年賀状の宛名作成・印刷</button></div></header>
 <input id="fileInput" type="file" accept=".csv,text/csv" class="hidden">
 <main class="main"><div id="warning" class="banner"></div><div class="toolbar"><button id="addBtn">＋ 新規追加</button><button id="copyBtn">複製</button><button class="danger" id="delBtn">削除</button><input type="search" id="search" class="input" placeholder="名前・住所・郵便番号・連名で検索"><button id="clearSearch">検索解除</button><button id="markFiltered" title="現在の検索結果をすべて印刷対象にする">表示中を全選択</button><button id="unmarkAll">印刷チェック解除</button><strong id="markedCount" style="font-size:13px;color:#1769be;white-space:nowrap">印刷対象 0件</strong><span id="count" style="margin-left:auto;font-size:13px;color:#64748b">0件</span></div><div class="status" id="status">「CSVを読み込む」からEPSONまたはBrotherのCSVを選んでください。ファイルはパソコン内だけで処理します。</div>
-<div class="layout"><section class="panel"><h2>住所録一覧 <span style="font-size:12px;color:#7a8798;font-weight:400">左のチェックで印刷対象を選択／行を選ぶと右で編集</span></h2><div class="scroll"><table><thead><tr><th>印刷</th><th>No.</th><th>名前</th><th>連名</th><th>郵便番号</th><th>住所1</th><th>住所2</th></tr></thead><tbody id="tbody"></tbody></table><div id="empty" class="empty">まだ宛先がありません。CSVを読み込むか「新規追加」を押してください。</div></div><div class="pager"><span id="pageInfo"></span><div><button id="prev">前へ</button> <button id="next">次へ</button></div></div></section><section class="panel edit"><h2>宛先の編集 <span id="editing" style="font-size:12px;font-weight:400;color:#7a8798"></span></h2><div id="editor" class="editor"><div class="empty">一覧から宛先を選択してください。</div></div></section></div><p class="foot">オフラインで動作・インストール不要。CSVは「名前／連名3人まで／敬称／差出人」を含むBrother用14列形式で保存します。元CSVは変更されません。印刷用チェックはCSVには含まれないため、ファイルを読み込み直すと解除されます。</p></main>
+<div class="layout"><section class="panel"><h2>住所録一覧 <span style="font-size:12px;color:#7a8798;font-weight:400">左のチェックで印刷・CSV出力対象を選択／行を選ぶと右で編集</span></h2><div class="scroll"><table><thead><tr><th>印刷</th><th>No.</th><th>名前</th><th>連名</th><th>郵便番号</th><th>住所1</th><th>住所2</th></tr></thead><tbody id="tbody"></tbody></table><div id="empty" class="empty">まだ宛先がありません。CSVを読み込むか「新規追加」を押してください。</div></div><div class="pager"><span id="pageInfo"></span><div><button id="prev">前へ</button> <button id="next">次へ</button></div></div></section><section class="panel edit"><h2>宛先の編集 <span id="editing" style="font-size:12px;font-weight:400;color:#7a8798"></span></h2><div id="editor" class="editor"><div class="empty">一覧から宛先を選択してください。</div></div></section></div><p class="foot">オフラインで動作・インストール不要。CSVは「名前／連名3人まで／敬称／差出人」を含むBrother用14列形式で保存します。元CSVは変更されません。チェックした宛先だけをBrother用CSVに保存することもできます。チェック状態自体はCSVには含まれません。</p></main>
 <div id="postModal" class="post-modal" role="dialog" aria-modal="true" aria-label="年賀状の宛名面作成"><div class="post-dialog"><div class="post-head"><h2>📮 年賀状の宛名面を作成</h2><div class="right"><button id="postPrint" class="primary">🖨️ はがきに印刷 / PDF保存</button><button id="postClose">閉じる</button></div></div><div class="post-body"><aside class="post-settings"><h3>印刷設定</h3><div class="field"><label for="postRange">印刷する宛先</label><select id="postRange"><option value="checked">✓ チェックした宛先のみ</option><option value="selected">選択中の1件</option><option value="filtered">検索結果の全件</option><option value="all">住所録の全件</option></select></div><label class="checkline"><input type="checkbox" id="postSender" checked>差出人を印刷する</label><div class="field"><label for="postSenderName">差出人氏名</label><input id="postSenderName" type="text"></div><div class="field"><label for="postSenderZip">差出人郵便番号</label><input id="postSenderZip" type="text" placeholder="1234567"></div><div class="field"><label for="postSenderAddr">差出人住所</label><input id="postSenderAddr" type="text"></div><label class="checkline"><input type="checkbox" id="postUseEach">宛先ごとに登録されている差出人を優先する</label><div class="field"><label for="postFont">宛名の文字サイズ</label><select id="postFont"><option value="normal">標準</option><option value="small">やや小さく</option><option value="large">やや大きく</option></select></div><p>日本の年賀はがき（100×148 mm）の<strong>宛名面</strong>を作成します。切手や年賀の文字、郵便番号枠は印刷しません。既製はがきの枠に合わせて印刷してください。</p><p><strong>印刷設定：</strong>用紙を「はがき 100×148mm」、倍率100%、余白なし、ヘッダー・フッターなしに設定。まず普通紙に1枚テスト印刷して位置合わせしてください。</p><div id="postInfo" class="mini"></div><div id="postZipAudit" class="mini" style="margin-top:10px;white-space:pre-wrap"></div></aside><div id="postStage" class="post-stage"><div class="post-placeholder">住所録を選んでください。</div></div></div><div class="post-controls">※プレビューは目安です。ブラウザ・プリンターの設定で印字位置がずれることがあります。宛名は縦書きで印刷します。印刷操作はブラウザのダイアログから行います。</div></div></div>
 <script>
 (()=>{'use strict';
@@ -63,21 +63,22 @@ function refresh(){refreshList();refreshEditor();showWarning()}
 function add(){let r=emptyRecord();r['敬称']='様';records.push(r);selected=records.length-1;dirty=true;$('search').value='';page=Math.floor(selected/PAGE);refresh();setStatus('新しい宛先を追加しました（未保存）。')}
 function copy(){if(selected<0)return;let r={...records[selected]};records.splice(selected+1,0,r);selected++;dirty=true;$('search').value='';page=Math.floor(selected/PAGE);refresh();setStatus('宛先を複製しました（未保存）。')}
 function del(){if(selected<0)return;let name=records[selected]['名前'];if(!confirm(`「${name||'(名前なし)'}」を削除しますか？`))return;marked.delete(records[selected]);records.splice(selected,1);selected=records.length?Math.min(selected,records.length-1):-1;dirty=true;refresh();setStatus('宛先を削除しました（未保存）。')}
-async function download(){
-if(!records.length){alert('住所録が空です。');return}
-let overflow=records.filter(r=>r._overflow);
+async function download(checkedOnly=false){
+const selectedRows=checkedOnly?records.filter(r=>marked.has(r)):records;
+if(!selectedRows.length){alert(checkedOnly?'チェックした宛先がありません。住所録一覧で保存したい人にチェックを付けてください。':'住所録が空です。');return}
+let overflow=selectedRows.filter(r=>r._overflow);
 if(overflow.length){showWarning();alert(`連名が4人以上の宛先が${overflow.length}件あります。右側の編集欄で該当する連名を整理してください。`);return}
-const invalid=records.filter(r=>r['郵便番号']&&!/^\d{7}$/.test(zipcode(r['郵便番号'])));
+const invalid=selectedRows.filter(r=>r['郵便番号']&&!/^\d{7}$/.test(zipcode(r['郵便番号'])));
 if(invalid.length&&!confirm(`郵便番号が7桁ではない宛先が${invalid.length}件あります。このまま保存しますか？`))return;
-const lines=[COLS.join(','),...records.map(r=>COLS.map(c=>csvEncode(['郵便番号','差出人郵便番号'].includes(c)?zipcode(r[c]):r[c])).join(','))];
+const lines=[COLS.join(','),...selectedRows.map(r=>COLS.map(c=>csvEncode(['郵便番号','差出人郵便番号'].includes(c)?zipcode(r[c]):r[c])).join(','))];
 const blob=new Blob(['\uFEFF'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
-const suggested=(filename||'住所録')+'_Brother用.csv';
+const suggested=(filename||'住所録')+(checkedOnly?'_選択した宛先_Brother用.csv':'_Brother用.csv');
 // Edge/Chrome等では保存先とファイル名を直接指定できる。
 if(typeof window.showSaveFilePicker==='function'){
 try{
 const handle=await window.showSaveFilePicker({suggestedName:suggested,types:[{description:'CSVファイル',accept:{'text/csv':['.csv']}}]});
 const writer=await handle.createWritable();await writer.write(blob);await writer.close();
-dirty=false;setStatus(`${records.length}件を「${handle.name}」に保存しました。`);return;
+if(!checkedOnly)dirty=false;setStatus(`${selectedRows.length}件を「${handle.name}」に保存しました。`);return;
 }catch(e){if(e.name==='AbortError'){setStatus('保存をキャンセルしました。');return;}if(e.name!=='SecurityError'){alert('保存できませんでした。\n'+e.message);return;}}
 }
 // 保存ダイアログ非対応の環境でもファイル名を指定してダウンロードできる。
@@ -87,7 +88,7 @@ name=name.trim();if(!name){alert('ファイル名を入力してください。'
 name=name.replace(/[\\/:*?"<>|]/g,'_');if(!/\.csv$/i.test(name))name+='.csv';
 const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;
 document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-dirty=false;setStatus(`${records.length}件の「${name}」のダウンロードを開始しました。保存先を確認してください。`);
+if(!checkedOnly)dirty=false;setStatus(`${selectedRows.length}件の「${name}」のダウンロードを開始しました。保存先を確認してください。`);
 }
 // 年賀はがき宛名印刷（元のCSVは変更しない）
 function printText(s){return String(s||'').trim()}
@@ -143,6 +144,6 @@ $('postPrint').onclick=()=>{let list=printTargets(),n=list.length;if(!n){alert('
  window.print()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('postModal').classList.contains('open'))$('postModal').classList.remove('open')});
 
-$('openBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};$('exportBtn').onclick=download;$('addBtn').onclick=add;$('copyBtn').onclick=copy;$('delBtn').onclick=del;$('search').oninput=()=>{page=0;refreshList()};$('clearSearch').onclick=()=>{$('search').value='';page=0;refreshList()};$('prev').onclick=()=>{page--;refreshList()};$('next').onclick=()=>{page++;refreshList()};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)readFile(e.dataTransfer.files[0])});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});refresh();
+$('openBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};$('exportBtn').onclick=()=>download(false);$('exportMarkedBtn').onclick=()=>download(true);$('addBtn').onclick=add;$('copyBtn').onclick=copy;$('delBtn').onclick=del;$('search').oninput=()=>{page=0;refreshList()};$('clearSearch').onclick=()=>{$('search').value='';page=0;refreshList()};$('prev').onclick=()=>{page--;refreshList()};$('next').onclick=()=>{page++;refreshList()};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)readFile(e.dataTransfer.files[0])});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});refresh();
 })();
 </script></body></html>
