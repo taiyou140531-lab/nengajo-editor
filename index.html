@@ -31,42 +31,137 @@
 @media(max-width:800px){.post-body{grid-template-columns:1fr}.post-modal{padding:4px}.post-head .right{margin-left:0}.post-stage{overflow:auto;justify-content:flex-start}}
 @page{size:100mm 148mm;margin:0}
 @media print{html,body{padding:0!important;margin:0!important;background:white!important}body>header,body>main,body>input{display:none!important}.post-modal{position:static!important;display:block!important;padding:0!important;background:white!important}.post-dialog{display:block!important;width:auto!important;overflow:visible!important;border:0!important}.post-head,.post-settings,.post-controls{display:none!important}.post-body{display:block!important;padding:0!important;overflow:visible!important}.post-stage{display:block!important;margin:0!important;padding:0!important}.postcard{page-break-after:always;break-after:page;page-break-inside:avoid;box-shadow:none!important;margin:0!important;border:0!important;width:100mm!important;height:148mm!important}.postcard:last-child{page-break-after:auto;break-after:auto}.postcard .print-id{display:none!important}}
+
+/* 一時保存一覧・差出人一括編集 */
+.work-modal{display:none;position:fixed;inset:0;z-index:90;background:#0b1b2dbb;padding:20px;align-items:center;justify-content:center}
+.work-modal.open{display:flex}.work-dialog{width:min(780px,100%);max-height:90vh;overflow:auto;background:white;border-radius:12px;box-shadow:0 14px 40px #142c4840;padding:23px}
+.work-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.work-head h2{font-size:20px;margin:0}.work-dialog .field{margin:14px 0}.work-dialog .field input{width:100%;padding:10px;border:1px solid #b9c8d7;border-radius:6px}
+.work-list{display:grid;gap:10px;margin-top:15px}.work-entry{border:1px solid #dbe2eb;border-radius:9px;padding:12px;display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}.work-entry small{display:block;color:#65748a;margin-top:5px}.work-entry .entry-buttons{display:flex;gap:6px;flex-wrap:wrap}.work-entry .entry-buttons button{padding:7px 10px}.work-note{font-size:12px;color:#64748b;line-height:1.6}
+@media print{.work-modal{display:none!important}}
 </style></head><body>
-<header class="top"><div><h1>住所録エディター</h1><small>EPSON CSVを編集してBrother年賀状用CSVに変換</small></div><div class="actions"><button id="openBtn">📂 CSVを読み込む</button><button id="exportBtn" class="primary">💾 全件をCSV保存</button><button id="exportMarkedBtn">✓ チェックした宛先をCSV保存</button><button id="draftSaveBtn" title="このブラウザに編集中の住所録と印刷チェックを一時保存">📌 一時保存</button><button id="draftRestoreBtn" title="ブラウザ内の一時保存を復元">↩ 一時保存を開く</button><button id="draftDeleteBtn" title="ブラウザ内の一時保存を完全に消去">一時保存を削除</button><button id="postBtn">📮 年賀状の宛名作成・印刷</button></div></header>
+<header class="top"><div><h1>住所録エディター</h1><small>EPSON CSVを編集してBrother年賀状用CSVに変換</small></div><div class="actions"><button id="openBtn">📂 CSVを読み込む</button><button id="exportBtn" class="primary">💾 全件をCSV保存</button><button id="exportMarkedBtn">✓ チェックした宛先をCSV保存</button><button id="draftSaveBtn" title="このブラウザに編集中の住所録と印刷チェックを一時保存">📌 一時保存</button><button id="draftRestoreBtn">📂 一時保存一覧</button><button id="senderBulkBtn">👤 差出人を一括編集</button><button id="postBtn">📮 年賀状の宛名作成・印刷</button></div></header>
 <input id="fileInput" type="file" accept=".csv,text/csv" class="hidden">
 <main class="main"><div id="warning" class="banner"></div><div class="toolbar"><button id="addBtn">＋ 新規追加</button><button id="copyBtn">複製</button><button class="danger" id="delBtn">削除</button><input type="search" id="search" class="input" placeholder="名前・住所・郵便番号・連名で検索"><button id="clearSearch">検索解除</button><button id="markFiltered" title="現在の検索結果をすべて印刷対象にする">表示中を全選択</button><button id="unmarkAll">印刷チェック解除</button><strong id="markedCount" style="font-size:13px;color:#1769be;white-space:nowrap">印刷対象 0件</strong><span id="count" style="margin-left:auto;font-size:13px;color:#64748b">0件</span></div><div class="status" id="status">「CSVを読み込む」からEPSONまたはBrotherのCSVを選んでください。ファイルはパソコン内だけで処理します。</div>
-<div class="layout"><section class="panel"><h2>住所録一覧 <span style="font-size:12px;color:#7a8798;font-weight:400">左のチェックで印刷・CSV出力対象を選択／行を選ぶと右で編集</span></h2><div class="scroll"><table><thead><tr><th>印刷</th><th>No.</th><th>名前</th><th>連名</th><th>郵便番号</th><th>住所1</th><th>住所2</th></tr></thead><tbody id="tbody"></tbody></table><div id="empty" class="empty">まだ宛先がありません。CSVを読み込むか「新規追加」を押してください。</div></div><div class="pager"><span id="pageInfo"></span><div><button id="prev">前へ</button> <button id="next">次へ</button></div></div></section><section class="panel edit"><h2>宛先の編集 <span id="editing" style="font-size:12px;font-weight:400;color:#7a8798"></span></h2><div id="editor" class="editor"><div class="empty">一覧から宛先を選択してください。</div></div></section></div><p class="foot">オフラインで動作・インストール不要。CSVは「名前／連名3人まで／敬称／差出人」を含むBrother用14列形式で保存します。元CSVは変更されません。チェックした宛先だけをBrother用CSVに保存することもできます。チェック状態自体はCSVには含まれません。一時保存は現在の端末・ブラウザのみに保存されます（ほかの端末には共有されません）。共用パソコンでは利用後に「一時保存を削除」してください。</p></main>
+<div class="layout"><section class="panel"><h2>住所録一覧 <span style="font-size:12px;color:#7a8798;font-weight:400">左のチェックで印刷・CSV出力対象を選択／行を選ぶと右で編集</span></h2><div class="scroll"><table><thead><tr><th>印刷</th><th>No.</th><th>名前</th><th>連名</th><th>郵便番号</th><th>住所1</th><th>住所2</th></tr></thead><tbody id="tbody"></tbody></table><div id="empty" class="empty">まだ宛先がありません。CSVを読み込むか「新規追加」を押してください。</div></div><div class="pager"><span id="pageInfo"></span><div><button id="prev">前へ</button> <button id="next">次へ</button></div></div></section><section class="panel edit"><h2>宛先の編集 <span id="editing" style="font-size:12px;font-weight:400;color:#7a8798"></span></h2><div id="editor" class="editor"><div class="empty">一覧から宛先を選択してください。</div></div></section></div><p class="foot">オフラインで動作・インストール不要。CSVは「名前／連名3人まで／敬称／差出人」を含むBrother用14列形式で保存します。元CSVは変更されません。チェックした宛先だけをBrother用CSVに保存することもできます。チェック状態自体はCSVには含まれません。一時保存は名前を付けて複数作成し一覧から復元・削除できます。同じ端末・ブラウザ内のみ保存されます。差出人情報は上部の「差出人を一括編集」から全件に反映できます。共用端末では一時保存一覧からデータを削除してください。</p></main>
+
+<div id="draftModal" class="work-modal" role="dialog" aria-modal="true" aria-label="一時保存一覧"><div class="work-dialog">
+ <div class="work-head"><h2>📂 一時保存一覧</h2><button id="draftCloseBtn">閉じる</button></div>
+ <p class="work-note">名前と日時で保存データを管理できます。保存・削除はこのブラウザ内のみに反映され、CSVやGitHub上のデータは変更しません。</p>
+ <div class="field"><label for="draftName">新しく一時保存する名前</label><input id="draftName" type="text" maxlength="80" placeholder="例：2027年 年賀状・編集途中"></div>
+ <button id="draftCreateBtn" class="primary">＋ この名前で一時保存</button>
+ <div id="draftList" class="work-list"></div>
+</div></div>
+<div id="senderModal" class="work-modal" role="dialog" aria-modal="true" aria-label="差出人の一括編集"><div class="work-dialog" style="max-width:560px">
+ <div class="work-head"><h2>👤 差出人の一括編集</h2><button id="senderCloseBtn">閉じる</button></div>
+ <p class="work-note">以下を住所録の全宛先に反映します。印刷にもBrother用CSV出力にも反映されます。空欄の場合はその項目を空欄で統一します。</p>
+ <div class="field"><label for="bulkSenderName">差出人氏名</label><input id="bulkSenderName" type="text" placeholder="例：山田 太郎"></div>
+ <div class="field"><label for="bulkSenderZip">差出人郵便番号</label><input id="bulkSenderZip" type="text" inputmode="numeric" placeholder="1234567"></div>
+ <div class="field"><label for="bulkSenderAddr">差出人住所</label><input id="bulkSenderAddr" type="text" placeholder="住所"></div>
+ <button id="senderApplyBtn" class="primary">すべての宛先に適用する</button>
+</div></div>
 <div id="postModal" class="post-modal" role="dialog" aria-modal="true" aria-label="年賀状の宛名面作成"><div class="post-dialog"><div class="post-head"><h2>📮 年賀状の宛名面を作成</h2><div class="right"><button id="postPrint" class="primary">🖨️ はがきに印刷 / PDF保存</button><button id="postClose">閉じる</button></div></div><div class="post-body"><aside class="post-settings"><h3>印刷設定</h3><div class="field"><label for="postRange">印刷する宛先</label><select id="postRange"><option value="checked">✓ チェックした宛先のみ</option><option value="selected">選択中の1件</option><option value="filtered">検索結果の全件</option><option value="all">住所録の全件</option></select></div><label class="checkline"><input type="checkbox" id="postSender" checked>差出人を印刷する</label><div class="field"><label for="postSenderName">差出人氏名</label><input id="postSenderName" type="text"></div><div class="field"><label for="postSenderZip">差出人郵便番号</label><input id="postSenderZip" type="text" placeholder="1234567"></div><div class="field"><label for="postSenderAddr">差出人住所</label><input id="postSenderAddr" type="text"></div><label class="checkline"><input type="checkbox" id="postUseEach">宛先ごとに登録されている差出人を優先する</label><div class="field"><label for="postFont">宛名の文字サイズ</label><select id="postFont"><option value="normal">標準</option><option value="small">やや小さく</option><option value="large">やや大きく</option></select></div><p>日本の年賀はがき（100×148 mm）の<strong>宛名面</strong>を作成します。切手や年賀の文字、郵便番号枠は印刷しません。既製はがきの枠に合わせて印刷してください。</p><p><strong>印刷設定：</strong>用紙を「はがき 100×148mm」、倍率100%、余白なし、ヘッダー・フッターなしに設定。まず普通紙に1枚テスト印刷して位置合わせしてください。</p><div id="postInfo" class="mini"></div><div id="postZipAudit" class="mini" style="margin-top:10px;white-space:pre-wrap"></div></aside><div id="postStage" class="post-stage"><div class="post-placeholder">住所録を選んでください。</div></div></div><div class="post-controls">※プレビューは目安です。ブラウザ・プリンターの設定で印字位置がずれることがあります。宛名は縦書きで印刷します。印刷操作はブラウザのダイアログから行います。</div></div></div>
 <script>
 (()=>{'use strict';
 const COLS=['郵便番号','住所1','住所2','名前','敬称','差出人郵便番号','差出人住所','差出人名前','連名','連名2','連名3','敬称2','敬称3','敬称4'];
-const groups=[['宛先情報',['名前','敬称','郵便番号','住所1','住所2']],['連名',['連名','敬称2','連名2','敬称3','連名3','敬称4']],['差出人情報',['差出人名前','差出人郵便番号','差出人住所']]];
+const groups=[['宛先情報',['名前','敬称','郵便番号','住所1','住所2']],['連名',['連名','敬称2','連名2','敬称3','連名3','敬称4']]];
 const nice={'連名':'連名1','敬称2':'連名1の敬称','連名2':'連名2','敬称3':'連名2の敬称','連名3':'連名3','敬称4':'連名3の敬称'};
 const $=id=>document.getElementById(id);let records=[],selected=-1,marked=new Set(),filename='',page=0,dirty=false,problems=[];const PAGE=150;
-// ブラウザ内に1件の作業状態を一時保存。CSVファイルとしては保存されません。
+// 一時保存は名前付きの複数スナップショット（旧バージョンの1件分も移行）。
 const DRAFT_KEY='nengajo_address_editor_draft_v1';
-function getDraft(){try{const raw=localStorage.getItem(DRAFT_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
-function draftButtons(){const has=!!getDraft();$('draftRestoreBtn').disabled=!has;$('draftDeleteBtn').disabled=!has;$('draftSaveBtn').disabled=!records.length}
-function saveDraft(){
- if(!records.length){alert('一時保存する住所録がありません。');return}
- const data={version:1,savedAt:new Date().toISOString(),filename,records,selected,checked:records.map((r,i)=>marked.has(r)?i:-1).filter(i=>i>=0),search:$('search').value,problems};
- try{localStorage.setItem(DRAFT_KEY,JSON.stringify(data));draftButtons();setStatus(`一時保存しました：${records.length}件／印刷対象${marked.size}件（${new Date().toLocaleString('ja-JP')}）。`)}
- catch(e){alert('一時保存できませんでした。ブラウザの保存容量・設定をご確認ください。\n'+e.message)}
+const DRAFTS_KEY='nengajo_address_editor_drafts_v2';
+function draftsRead(){
+ try{
+  const raw=localStorage.getItem(DRAFTS_KEY);
+  let items=raw?JSON.parse(raw):[];
+  if(!Array.isArray(items))items=[];
+  const oldRaw=localStorage.getItem(DRAFT_KEY);
+  if(oldRaw){
+   let old=JSON.parse(oldRaw);
+   if(old&&Array.isArray(old.records)){
+    const migrated={...old,id:'legacy-'+(old.savedAt||'old'),name:'以前の一時保存',savedAt:old.savedAt||new Date().toISOString()};
+    if(!items.some(x=>x.id===migrated.id))items.unshift(migrated);
+    localStorage.setItem(DRAFTS_KEY,JSON.stringify(items));
+    localStorage.removeItem(DRAFT_KEY);
+   }
+  }
+  return items;
+ }catch(e){console.warn('一時保存の読み込みに失敗',e);return []}
 }
-function restoreDraft(){
- const d=getDraft();if(!d||!Array.isArray(d.records)){alert('復元できる一時保存がありません。');draftButtons();return}
- if(records.length&&!confirm('現在開いている住所録を一時保存の内容で置き換えます。続けますか？'))return;
+function draftsWrite(items){localStorage.setItem(DRAFTS_KEY,JSON.stringify(items))}
+function draftButtons(){
+ const count=draftsRead().length;
+ $('draftRestoreBtn').textContent=`📂 一時保存一覧（${count}件）`;
+ $('draftSaveBtn').disabled=!records.length;
+ $('senderBulkBtn').disabled=!records.length;
+}
+function openDraftModal(){
+ $('draftName').value=filename||'年賀状住所録';
+ $('draftModal').classList.add('open');renderDraftList();
+}
+function saveDraft(){if(!records.length){alert('一時保存する住所録がありません。');return}openDraftModal();$('draftName').focus()}
+function renderDraftList(){
+ const holder=$('draftList');holder.replaceChildren();
+ const entries=draftsRead().sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+ if(!entries.length){let e=document.createElement('p');e.className='work-note';e.textContent='一時保存はまだありません。';holder.append(e);return}
+ for(const d of entries){
+  let entry=document.createElement('div');entry.className='work-entry';
+  let info=document.createElement('div');let title=document.createElement('strong');title.textContent=d.name||'名前なし';
+  let meta=document.createElement('small');meta.textContent=`${d.savedAt?new Date(d.savedAt).toLocaleString('ja-JP'):'日時不明'} ／ ${Array.isArray(d.records)?d.records.length:0}件 ／ 印刷対象${Array.isArray(d.checked)?d.checked.length:0}件`;
+  info.append(title,meta);let actions=document.createElement('div');actions.className='entry-buttons';
+  let restore=document.createElement('button');restore.textContent='開く';restore.onclick=()=>restoreDraft(d.id);
+  let overwrite=document.createElement('button');overwrite.textContent='上書き保存';overwrite.disabled=!records.length;overwrite.onclick=()=>overwriteDraft(d.id);
+  let remove=document.createElement('button');remove.textContent='削除';remove.className='danger';remove.onclick=()=>deleteDraft(d.id);
+  actions.append(restore,overwrite,remove);entry.append(info,actions);holder.append(entry);
+ }
+}
+function draftSnapshot(name,id){return {version:2,id,name,savedAt:new Date().toISOString(),filename,records:records.map(r=>({...r})),selected,checked:records.map((r,i)=>marked.has(r)?i:-1).filter(i=>i>=0),search:$('search').value,problems:[...problems]}}
+function createDraft(){
+ if(!records.length){alert('保存する住所録がありません。');return}
+ const name=$('draftName').value.trim();if(!name){alert('保存名を入力してください。');$('draftName').focus();return}
+ const entries=draftsRead();
+ if(entries.some(d=>d.name===name)){alert('同じ名前が存在します。一覧の「上書き保存」を使うか、別の名前を入力してください。');return}
+ entries.push(draftSnapshot(name,'draft-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)));
+ try{draftsWrite(entries);renderDraftList();draftButtons();setStatus(`「${name}」を一時保存しました（${records.length}件）。`)}
+ catch(e){alert('保存できませんでした。ブラウザの保存容量などを確認してください。\n'+e.message)}
+}
+function overwriteDraft(id){
+ const entries=draftsRead(),idx=entries.findIndex(d=>d.id===id);if(idx<0)return;
+ if(!confirm(`「${entries[idx].name}」を今表示している住所録で上書きしますか？`))return;
+ entries[idx]=draftSnapshot(entries[idx].name,id);
+ try{draftsWrite(entries);renderDraftList();setStatus(`「${entries[idx].name}」を上書きしました。`)}
+ catch(e){alert('上書きできませんでした。\n'+e.message)}
+}
+function restoreDraft(id){
+ const d=draftsRead().find(x=>x.id===id);
+ if(!d||!Array.isArray(d.records)){alert('復元できるデータがありません。');return}
+ if(records.length&&!confirm(`現在の住所録を「${d.name}」の内容で置き換えますか？未保存の編集は失われます。`))return;
  records=d.records.map(r=>({...emptyRecord(),...r}));marked=new Set();
  if(Array.isArray(d.checked))for(const i of d.checked)if(Number.isInteger(i)&&i>=0&&i<records.length)marked.add(records[i]);
  filename=String(d.filename||'住所録');selected=Number.isInteger(d.selected)&&d.selected>=0&&d.selected<records.length?d.selected:(records.length?0:-1);
  problems=Array.isArray(d.problems)?d.problems:[];page=0;dirty=true;$('search').value=String(d.search||'');
- refresh();draftButtons();setStatus(`一時保存を復元しました：${records.length}件／印刷対象${marked.size}件。CSVへの保存は別途必要です。`);
+ $('draftModal').classList.remove('open');refresh();setStatus(`「${d.name}」を復元しました（${records.length}件、印刷対象${marked.size}件）。`);
 }
-function deleteDraft(){
- if(!getDraft())return;
- if(!confirm('このブラウザに保存された一時保存を削除しますか？\n現在画面に表示している住所録と、既に保存したCSVは削除されません。'))return;
- try{localStorage.removeItem(DRAFT_KEY);draftButtons();setStatus('一時保存を削除しました。画面上の編集中データはそのままです。')}
- catch(e){alert('一時保存を削除できませんでした。\n'+e.message)}
+function deleteDraft(id){
+ const entries=draftsRead(),d=entries.find(x=>x.id===id);if(!d)return;
+ if(!confirm(`一時保存「${d.name}」を削除しますか？画面の住所録やCSVは削除されません。`))return;
+ try{draftsWrite(entries.filter(x=>x.id!==id));renderDraftList();draftButtons();setStatus(`一時保存「${d.name}」を削除しました。`)}
+ catch(e){alert('削除できませんでした。\n'+e.message)}
+}
+function openSenderBulk(){
+ if(!records.length){alert('先に住所録を読み込んでください。');return}
+ const r=records.find(x=>x['差出人名前']||x['差出人郵便番号']||x['差出人住所'])||records[0];
+ $('bulkSenderName').value=r['差出人名前']||'';
+ $('bulkSenderZip').value=r['差出人郵便番号']||'';
+ $('bulkSenderAddr').value=r['差出人住所']||'';
+ $('senderModal').classList.add('open');
+}
+function applySenderBulk(){
+ const name=$('bulkSenderName').value.trim(),z=$('bulkSenderZip').value.trim(),address=$('bulkSenderAddr').value.trim();
+ const zip=z?zipcode(z):'';
+ if(zip&&!/^\d{7}$/.test(zip)){alert('差出人郵便番号は7桁で入力してください。');return}
+ if(!confirm(`すべての宛先 ${records.length}件の差出人情報を上書きします。よろしいですか？`))return;
+ for(const r of records){r['差出人名前']=name;r['差出人郵便番号']=zip;r['差出人住所']=address}
+ dirty=true;$('senderModal').classList.remove('open');refresh();setStatus(`差出人情報を全${records.length}件へ一括反映しました（未保存）。CSVまたは一時保存で保存してください。`);
 }
 
 function norm(v){return String(v??'').trim().replace(/\u3000/g,' ')}
@@ -170,6 +265,10 @@ $('postPrint').onclick=()=>{let list=printTargets(),n=list.length;if(!n){alert('
  window.print()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('postModal').classList.contains('open'))$('postModal').classList.remove('open')});
 
-$('draftSaveBtn').onclick=saveDraft;$('draftRestoreBtn').onclick=restoreDraft;$('draftDeleteBtn').onclick=deleteDraft;$('openBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};$('exportBtn').onclick=()=>download(false);$('exportMarkedBtn').onclick=()=>download(true);$('addBtn').onclick=add;$('copyBtn').onclick=copy;$('delBtn').onclick=del;$('search').oninput=()=>{page=0;refreshList()};$('clearSearch').onclick=()=>{$('search').value='';page=0;refreshList()};$('prev').onclick=()=>{page--;refreshList()};$('next').onclick=()=>{page++;refreshList()};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)readFile(e.dataTransfer.files[0])});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});refresh();const existing=getDraft();if(existing&&Array.isArray(existing.records))setStatus(`ブラウザ内に一時保存があります（${existing.records.length}件・${existing.savedAt?new Date(existing.savedAt).toLocaleString('ja-JP'):'保存日時不明'}）。「一時保存を開く」で復元できます。`);
+$('draftSaveBtn').onclick=saveDraft;$('draftRestoreBtn').onclick=openDraftModal;
+$('draftCloseBtn').onclick=()=>$('draftModal').classList.remove('open');
+$('draftCreateBtn').onclick=createDraft;
+$('senderBulkBtn').onclick=openSenderBulk;$('senderCloseBtn').onclick=()=>$('senderModal').classList.remove('open');$('senderApplyBtn').onclick=applySenderBulk;
+$('openBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};$('exportBtn').onclick=()=>download(false);$('exportMarkedBtn').onclick=()=>download(true);$('addBtn').onclick=add;$('copyBtn').onclick=copy;$('delBtn').onclick=del;$('search').oninput=()=>{page=0;refreshList()};$('clearSearch').onclick=()=>{$('search').value='';page=0;refreshList()};$('prev').onclick=()=>{page--;refreshList()};$('next').onclick=()=>{page++;refreshList()};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)readFile(e.dataTransfer.files[0])});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});refresh();const savedCount=draftsRead().length;draftButtons();if(savedCount)setStatus(`ブラウザ内に一時保存が${savedCount}件あります。「一時保存一覧」から選べます。`);
 })();
 </script></body></html>
